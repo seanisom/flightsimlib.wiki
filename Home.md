@@ -61,7 +61,18 @@ Note from the BGL Docs that compound compression is often applied, which require
 
 ### Linking
 
-This is how you link.
+Precompiled DLLs are provide for Windows. Linking is as easy as adding the included convenience link library as input to your linker in VS2019. Alternatively you could dynamically link by adding the following code:
+```
+typedef int (*LP_DECOMPRESSBITPACK)(char *p_uncompressed, int uncompressed_size,
+	const char *p_compressed, int compressed_size, int rows, int cols);
+HINSTANCE hDLL = NULL;
+LP_DECOMPRESSBITPACK DecompressBitPack = nullptr;
+hDLL = LoadLibrary(L"MYDLL.DLL");
+DecompressBitPack = (LP_DECOMPRESSBITPACK)GetProcAddress((HMODULE)hDLL,
+	"?DecompressBitPack@CBglDecompressor@io@flightsimlib@@SAHPEAEHPEBEHHH@Z");
+```
+
+The code can also be consumed for other C++ compilers or platforms as there is no dependency on the Windows SDK (without PTC support, as explained below).
 
 ### Samples
 

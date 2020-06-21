@@ -1,10 +1,10 @@
 # Using flightsimlib
 
-flightsimlib is designed with simple Modern C++ constructs and is designed to be incredibly easy to use.
+flightsimlib is designed with simple Modern C++ constructs and is very easy to use.
 
 ## Decompressing BGL Data
 
-It is very easy to use the included.
+It is straightforward to use the included DLL library functions from the .
 
 See the `examples/decompression` example for a working sample of basic usage.
 
@@ -15,9 +15,28 @@ Simply use the enclosed .sln to build or execute headless as a MSBuild task. The
 
 ### A note on PTC
 
-The `resample tool` from FSX (and its successors) heavily uses PTC (Progressive Transform Codec) compressed data. This is a proprietary image codec developer by Microsoft in the late 1990s that saw use in applications such as FSX, the Xbox 360 SDK, the Windows Journal app, and others. 
+The `resample` tool from FSX (and its successors) heavily uses PTC (Progressive Transform Codec) compressed data. This is a proprietary image codec developer by Microsoft in the late 1990s that saw use in applications such as FSX, the Xbox 360 SDK, the Microsoft Office MDI file format, the Windows Journal app, and other applications on Windows. 
 
 A high-level overview of this algorithm [can be found from Microsoft here](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/PTC.pdf).
+
+PTC is a progressive image compressor somewhat similar to the JPEG 2000 standard. In supplementing JPEG's DCTs, instead of using a Wavelet transform, a novel integer transform (HLBT) is proposed for a standard 3 step codec. The basic components include:
+* A simple wrapper file format
+* Support for various bitplane types and color depths
+* Conversion to the YCoCg color space
+* Hierarchical Lapped Biorthogonal Transforms (HLBT) 
+* Coefficient block reordering
+* Adaptive bit-plane encoding the results
+
+![Image (C) Microsoft, 2000](https://i.imgur.com/lEWZdDl.png)
+
+_Image (C) Microsoft, 2000, reproduced under fair use_
+
+PTC has no freely-available implementation, although it is included in (but not documented) the Windows Imaging Component. Through careful study of all of Malvar's work, analysis of resample and the ptcencode/ptcdecode tools from Microsoft, and subsequent work from analyzing the successor `jxrlib` codebase, I have built a semi-functional PTC library.
+
+The included `ptclib` static library files are based on my re-implementation of the PTC algorithm. It is perhaps 60% complete in decoding and 10% complete for encoding. Thus far it is proven to be fully functional for decompression of 
+`resample` BGL images. Unused features such as different bit-plane settings and mip-mapping are not implemented. Notably, FSX only stores PTC data in two types, a single channel 16-bit grey-scale format or a 16-bit (555+1) color (+water mask). Thus, only elevation or terrain imagery data is stored using PTC, with other raster formats stored using the simpler lossless compression types.
+
+Curiously, the Adaptive Delta Compressor from the algorithm's frontend is actually used for compressing vector data in FSX (.cvx BGL files). I will add code for this in the future.
 
 ## Roadmap
 
@@ -25,7 +44,7 @@ The roadmap is currently in the main `readme.md`.
 
 I intend to port more of my features into flightsimlib, and also intend to make it truly cross-platform via CMake.
 
-### A note on next steps
+#### A note on next steps
 
 This is a living document, and I will add more as I expand the library functionality.
 

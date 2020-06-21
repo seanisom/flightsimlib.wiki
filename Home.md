@@ -6,6 +6,65 @@ flightsimlib is designed with simple modern C++ constructs and is very easy to u
 
 It is straightforward to use the included DLL library functions from the binary release.
 
+For a refresher on BGL structure and compressed sections, [see the FSDeveloper wiki topic](https://www.fsdeveloper.com/wiki/index.php?title=BGL_File_Format#TRQ1_Record).
+
+5 Exported functions are provided for the different compression types in `BGlDecompressor.h`:
+* `DecompressLz1`
+* `DecompressLz2`
+* `DecompressDelta`
+* `DecompressBitPack`
+* `DecompressPtc`
+
+Let's take a look at the signature for one of these algorithms, bitpack:
+```
+static FLIGHTSIMLIB_EXPORTED int CDECL DecompressBitPack(
+	uint8_t* p_uncompressed, 
+	int uncompressed_size, 
+	const uint8_t* p_compressed, 
+	int compressed_size, 
+	int rows, 
+	int cols);
+```
+
+All functions are located in the static class `CBglDecompressor` in the `flightsimlib::io` namespace (as this is part of a much larger codebase). The API is fully stateless and needs no initialization: just call the functions with your data.
+
+Note: for PTC all additional parameters are present in the TRQ1 record header except the `bpp` (bytes per pixel) value, which could be calculated as follows:
+```
+int TerrainRasterQuad::BPPForType(TerrainRasterQuadType type)
+{
+	switch (type)
+	{
+	case TerrainRasterQuadType::POPULATION_DENSITY:
+	case TerrainRasterQuadType::TERRAIN_INDEX:
+	case TerrainRasterQuadType::TERRAIN_LAND_CLASS:
+	case TerrainRasterQuadType::TERRAIN_REGION:
+	case TerrainRasterQuadType::TERRAIN_SEASON_XXX:
+	case TerrainRasterQuadType::TERRAIN_WATER_CLASS:
+		return 1;
+	case TerrainRasterQuadType::TERRAIN_ELEVATION:
+	case TerrainRasterQuadType::UNKNOWN_ELEVATION:
+	case TerrainRasterQuadType::TERRAIN_PHOTO:
+		return 2;
+	case TerrainRasterQuadType::TERRAIN_PHOTO_32: // MS Flight Only
+		return 4;
+	}
+
+	return 0;
+}
+```
+
+You are responsible for managing your own memory however you choose with this stateless design: no `malloc` is performed by the library. The API uses raw C pointers to ease linking with other languages, however, if writing a client in C++ you are strongly encouraged to wrap these with RAII smart pointer types. The input data and size is given by the input file. You will need to allocate your output byte array for a size of `num_rows * num_cols * bpp` (bytes per pixel as calculated above). Either memset or use a uniform initializer of all 0s.
+
+Each function returns the number of bytes written (or 0 for failure). Ensure the decompressed data is valid by asserting the return value equals the output array size.
+
+Note from the BGL Docs that compound compression is often applied, which requires you to first decompress the data with one method, then decompress that output again with another. In this case the first 4 bytes of the input compressed stream are an `int` specifying the intermediate compressed size.
+
+### Linking
+
+This is how you link.
+
+### Samples
+
 See the `examples/decompression` example for a working sample of basic usage.
 
 ## Building flightsimlib

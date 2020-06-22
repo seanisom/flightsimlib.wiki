@@ -67,7 +67,7 @@ typedef int (*LP_DECOMPRESSBITPACK)(char *p_uncompressed, int uncompressed_size,
 	const char *p_compressed, int compressed_size, int rows, int cols);
 HINSTANCE hDLL = NULL;
 LP_DECOMPRESSBITPACK DecompressBitPack = nullptr;
-hDLL = LoadLibrary(L"MYDLL.DLL");
+hDLL = LoadLibrary(L"fligthsimlib.dll");
 DecompressBitPack = (LP_DECOMPRESSBITPACK)GetProcAddress((HMODULE)hDLL,
 	"?DecompressBitPack@CBglDecompressor@io@flightsimlib@@SAHPEAEHPEBEHHH@Z");
 ```

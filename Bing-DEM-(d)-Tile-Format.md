@@ -28,7 +28,7 @@ DEM Tiles are a simple format based on JPEG XR (Windows HD Photo) Compression. T
 
 ### JXR Compressed Image
 
-Following the header is the compressed block. You can read using WIC, or go custom / x-platform [using jxrlib](https://github.com/4creators/jxrlib).
+Following the header at 0x13 is the compressed block. You can read using WIC, or go custom / x-platform [using jxrlib](https://github.com/4creators/jxrlib).
 
 Using `jxrlib` you'd want to use `GUID_PKPixelFormat16bppGrayFixedPoint` when you create your `PKFormatConverter`.
 

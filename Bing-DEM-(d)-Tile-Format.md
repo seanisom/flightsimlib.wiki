@@ -1,6 +1,10 @@
-# Bing DEM (d) Tile Format
+# DEM Tiles
 
 Microsoft Flight Simulator streams elevation (DEM) data through Bing Maps. This data supplements the local elevation data stored in CGL to provide a higher-resolution basemap.
+
+## flightsimlib support
+
+I have finished code that can read these tiles and will add it to flightsimlib shortly. If you would like to decode them yourself in the meantime, continue reading.
 
 ## Tile Overview
 
@@ -30,7 +34,57 @@ Using `jxrlib` you'd want to use `GUID_PKPixelFormat16bppGrayFixedPoint` when yo
 
 ### Using Heightmap data
 
-There is a quantization table that first needs to be constructed, as the compressed values are lookups into this table for actual heights.
+There is a quantization table that first needs to be constructed, as the compressed values are lookups into this table for actual heights:
+
+```
+const short scaleMinIndex = -32767;
+const short scaleMaxIndex = 32767;
+const int scaleLength = 9;
+double* scaleMeters = nullptr;
+
+double* scale = new double[scaleLength]
+{
+	//	meters,	resolution, description 
+	-11030.0, 10.0, // 10m per unit, "Marianas Trench"
+	-280.0,   0.1,  // 10cm per unit, "lowest city"
+	0.0,      0.01, // 1cm per unit, "sea level"
+	5099.0,   0.2,  // 20cm per unit, "highest city"
+	8872.0,         // "Mount Everest"
+};
+
+static double* CalculateScaleMeters()
+{
+	auto length = scaleMaxIndex - scaleMinIndex + 1;
+	double* m = new double[length];
+	int i = 0;
+	short x0 = scaleMinIndex;
+	while (i < scaleLength - 1)
+	{
+		double y0 = (double)scale[i];
+		double r0 = (double)scale[i + 1];
+		double y1 = (double)scale[i + 2];
+		short x1;
+		if (i + 4 >= scaleLength)
+			x1 = scaleMaxIndex;
+		else
+		{
+			double r1 = (double)scale[i + 3];
+			x1 = (short)round(x0 + 2 * (y1 - y0) / (r0 + r1));
+		}
+		int dx = x1 - x0;
+		double dy = y1 - y0;
+		double dr = 2 * (dy / dx - r0) / dx;
+		for (short x = x0; x < x1; x++)
+		{
+			m[x - scaleMinIndex] = (double)((x - x0) * (r0 + dr * (x - x0) / 2.0) + y0);
+		}
+		i += 2;
+		x0 = x1;
+	}
+	m[length - 1] = scale[scaleLength - 1];
+	return m;
+}
+```
 
 Then you do a signed 16 bit addition of the average height with the value, and then subtract the minimum lookup index to get the table lookup value.
 

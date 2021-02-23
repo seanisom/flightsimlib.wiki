@@ -84,6 +84,9 @@ static double* CalculateScaleMeters()
 	m[length - 1] = scale[scaleLength - 1];
 	return m;
 }
+
+scaleMeters = CalculateScaleMeters();
+
 ```
 
 Then you do a signed 16 bit addition of the average height with the value, and then subtract the minimum lookup index to get the table lookup value.

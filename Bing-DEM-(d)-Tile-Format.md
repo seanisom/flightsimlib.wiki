@@ -20,16 +20,16 @@ Where {quad_key} is the appropriate [Bing Maps QuadKey ID](https://docs.microsof
 
 DEM Tiles are a simple format based on JPEG XR (Windows HD Photo) Compression. They are a stored as a single channel raster heightmap, both quantized to range of "Earth Height" values (see below), as well as delta compressed from a base (average) value;
 
-### File Header - 13 bytes
+### File Header - 17 bytes
 * 0x0 - File version (uint8_t - always 4)
 * 0x1 - Width (uint32_t - always 257 pixels)
 * 0x5 - Height (uint32_t - always 257 pixels)
 * 0x9 - Average Height Value (int32_t - see height algorithm below)
-* 0x9 - JXR Size (uint32_t - size of following block)
+* 0xD - JXR Size (uint32_t - size of following block)
 
 ### JXR Compressed Image
 
-Following the header at 0x13 is the compressed block. You can read using WIC, or go custom / x-platform [using jxrlib](https://github.com/4creators/jxrlib).
+Following the header at 0x11 (+17) is the compressed block. You can read using WIC, or go custom / x-platform [using jxrlib](https://github.com/4creators/jxrlib).
 
 Using `jxrlib` you'd want to use `GUID_PKPixelFormat16bppGrayFixedPoint` when you create your `PKFormatConverter`.
 

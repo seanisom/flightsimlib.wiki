@@ -24,6 +24,7 @@ DEM Tiles are a simple format based on JPEG XR (Windows HD Photo) Compression. T
 * 0x0 - File version (uint8_t - always 4)
 * 0x1 - Width (uint32_t - always 257 pixels)
 * 0x5 - Height (uint32_t - always 257 pixels)
+* 0x9 - Average Height Value (int32_t - see height algorithm below)
 * 0x9 - JXR Size (uint32_t - size of following block)
 
 ### JXR Compressed Image

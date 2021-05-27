@@ -19,11 +19,10 @@ To replicate this:
 5. Play with the map, annotate, edit, inspect in the table, etc - learn your way around the geojson schema
 6. Make sure you are logged in via GitHub (top right), then `Save` (as Gist). You now have your very own map!
 
-Note: All vecXXX.cgl content is derived from OpenStreetMap, so it is all under an open data license: ODBL. This restricts how you publish transformations and modifications of this data. I am not a lawyer and if you have any concerns about this you may want to consult one. I will reproduce the license notice for the database from MSFS Here:
+Note: All vecXXX.cgl content is derived from OpenStreetMap, so it is all under an open data license: ODBL. This restricts how you publish transformations and modifications of this data. I am not a lawyer and if you have any concerns about this you may want to consult one. I will reproduce the license notice for the database from MSFS here:
 
-```
-This database may contain data licensed under the Open Database License version 1.0, available at https://www.opendatacommons.org/licenses/odbl/1.0/
-```
+
+`This database may contain data licensed under the Open Database License version 1.0, available at https://www.opendatacommons.org/licenses/odbl/1.0/`
 
 ## Vector Classes
 
@@ -39,7 +38,7 @@ This database may contain data licensed under the Open Database License version 
 
 CGL stores data as array buckets, meaning all classes of data (Roads, for example) are identical in data structure, but which array element / bucket they are stored under determines the "type" of the data.
 
-In the `geojson` output, this is written as the `"properties.msfsClass"` tag in each future. The naming scheme I developed based off of the OpenStreetMap types for each item - none of this is present in the CGL or in the SDK.
+In the `geojson` output, this is written as the `"properties.msfsClass"` tag in each feature. The naming scheme I developed based off of the OpenStreetMap types for each item - none of this is present in the CGL or in the SDK.
 
 Note that every entry here maps mostly directly to a set of 1-n OpenStreetMap tags defining the type. I will update with a table of those tags shortly. Note that in many cases, more recent (< 1 year) edits to OpenStreetMap have not been picked up by MSFS.
 

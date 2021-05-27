@@ -42,42 +42,42 @@ In the `geojson` output, this is written as the `"properties.msfsClass"` tag in 
 
 Note that every entry here maps mostly directly to a set of 1-n OpenStreetMap tags defining the type. I will update with a table of those tags shortly. Note that in many cases, more recent (< 1 year) edits to OpenStreetMap have not been picked up by MSFS.
 
-Here are the data types for each class - 0 indexed:
+Here are the data types for each class:
 
 ### Roads:
-```
-"road_motorway_rhd" // 0
-"road_motorway_lhd",
-"road_motorway_link_rhd",
-"road_motorway_link_lhd",
-"road_trunk_rhd",
-"road_trunk_lhd",
-"road_trunk_link_rhd",
-"road_trunk_link_lhd",
-"road_primary_rhd",
-"road_primary_lhd",
-"road_primary_link_rhd",
-"road_primary_link_lhd",
-"road_secondary_rhd",
-"road_secondary_lhd",
-"road_secondary_link_rhd",
-"road_secondary_link_lhd",
-"road_tertiary_rhd",
-"road_tertiary_lhd",
-"road_tertiary_link_rhd",
-"road_tertiary_link_lhd",
-"road_residential_rhd",
-"road_residential_lhd",
-"road_service_rhd",
-"road_service_lhd",
-"road_living_street_rhd",
-"road_living_street_lhd",
-"road_unclassified_rhd",
-"road_unclassified_lhd",
-"road_track_rhd",
-"road_track_lhd",
-"road_footway" // 30
-```
+| Index | msfsClass                 | Tags                                           | Notes                                                  |
+|-------|---------------------------|------------------------------------------------|--------------------------------------------------------|
+| 0     | `road_motorway_rhd`       | `highway=motorway`,  `driving_side=right`      | Default width (everything below): `12.5`m              |
+| 1     | `road_motorway_lhd`       | `highway=motorway`,  `driving_side=left`       | All: highway with no `driving_side` default to `right` |
+| 2     | `road_motorway_link_rhd`  | `highway=motorway_link`, `driving_side=right`  |                                                        |
+| 3     | `road_motorway_link_lhd`  | `highway=motorway_link`, `driving_side=left`   |                                                        |
+| 4     | `road_trunk_rhd`          | `highway=trunk`, `driving_side=right`          |                                                        |
+| 5     | `road_trunk_lhd`          | `highway=trunk`, `driving_side=left`           |                                                        |
+| 6     | `road_trunk_link_rhd`     | `highway=trunk_link`, `driving_side=right`     |                                                        |
+| 7     | `road_trunk_link_lhd`     | `highway=trunk_link`, `driving_side=left`      |                                                        |
+| 8     | `road_primary_rhd`        | `highway=primary`, `driving_side=right`        |                                                        |
+| 9     | `road_primary_lhd`        | `highway=primary`, `driving_side=left`         |                                                        |
+| 10    | `road_primary_link_rhd`   | `highway=primary_link`, `driving_side=right`   |                                                        |
+| 11    | `road_primary_link_lhd`   | `highway=primary_link`, `driving_side=left`    |                                                        |
+| 12    | `road_secondary_rhd`      | `highway=secondary`, `driving_side=right`      | Default width (everything below): `10.0`m              |
+| 13    | `road_secondary_lhd`      | `highway=secondary`, `driving_side=left`       |                                                        |
+| 14    | `road_secondary_link_rhd` | `highway=secondary_link`, `driving_side=right` |                                                        |
+| 15    | `road_secondary_link_lhd` | `highway=secondary_link`, `driving_side=left`  |                                                        |
+| 16    | `road_tertiary_rhd`       | `highway=tertiary`, `driving_side=right`       |                                                        |
+| 17    | `road_tertiary_lhd`       | `highway=tertiary`, `driving_side=left`        |                                                        |
+| 18    | `road_tertiary_link_rhd`  | `highway=tertiary_link`, `driving_side=right`  |                                                        |
+| 19    | `road_tertiary_link_lhd`  | `highway=tertiary_link`, `driving_side=left`   |                                                        |
+| 20    | `road_residential_rhd`    | `highway=residential`, `driving_side=right`    |                                                        |
+| 21    | `road_residential_lhd`    | `highway=residential`, `driving_side=left`     |                                                        |
+| 22    | `road_service_rhd`        | `highway=service`, `driving_side=right`        |                                                        |
+| 23    | `road_service_lhd`        | `highway=service`, `driving_side=left`         |                                                        |
+| 24    | `road_living_street_rhd`  | `highway=living_street`, `driving_side=right`  |                                                        |
+| 25    | `road_living_street_lhd`  | `highway=living_street`, `driving_side=left`   |                                                        |
+| 26    | `road_unclassified_rhd`   | `highway=unclassified`, `driving_side=right`   |                                                        |
+| 27    | `road_unclassified_lhd`,  | `highway=unclassified`, `driving_side=left`    |                                                        |
+| 28    | `road_track_rhd`          | `highway=track`, `driving_side=right`          | Default width: `7.5`m                                  |
+| 29    | `road_track_lhd`          | `highway=track`, `driving_side=left`           |                                                        |
+| 30    | `road_footway`            | `highway=footway`                              | Default width: `3.0`m; `driving_side` is ignored       |
 
 ### Land:
 ```

@@ -111,16 +111,23 @@ Here are the data types for each class:
 "land_farmland" // 27
 ```
 
+### Rivers:
+Rivers do not have a type and are not stored in buckets, they are all rendered the same.
+
+Note that `water_riverbank` poly takes precedence over any `line_string` river. Rivers are only used as a backup, mostly for smaller water systems that are rendered linearly on the map or for de-cluttering riverbank polys at lower LOD.
+
 ### Water:
-```
-"water_riverbank", // 0
-"water_wastewater",
-"water_unclassified",
-"water_pond",
-"water_reservoir",
-"water_coastline",
-"water_other" //6
-```
+Note: Water was retrofitted with types in vector version 20, see file format notes. Not stored by bucket.
+
+| Index | msfsClass          | Tags                                | Notes                                                    |
+|-------|--------------------|-------------------------------------|----------------------------------------------------------|
+| 0     | water_riverbank    | `waterway=riverbank`                | Higher priority than river line strings                  |
+| 1     | water_wastewater   | `natural=water`, `water=wastewater` | Unclear how rendered                                     |
+| 2     | water_unclassified | `natural=water`                     | Default water mapping                                    |
+| 3     | water_pond         | `natural=water`,`water=pond`        |                                                          |
+| 4     | water_reservoir    | `landuse=reservoir`                 | Also: `natural=water`, `water=reservoir`                 |
+| 5     | water_coastline    | `natural=coastline`                 | Unclear how used, overlays other water types             |
+| 6     | water_other        | None                                | Unused in default CGL but is a catch-all for other types |
 
 ### Points:
 ```
@@ -147,23 +154,23 @@ Here are the data types for each class:
 ```
 
 ### Rails:
-```
-"rail_heavy", // 0
-"rail_disused",
-"rail_tram",
-"rail_subway",
-"rail_narrow_gauge",
-"rail_light",
-"rail_preserved",
-"rail_monorail",
-"rail_funicular" // 8
-```
+| Index | msfsClass           | Tags                   | Notes                                                   |
+|-------|---------------------|------------------------|---------------------------------------------------------|
+| 0     | `rail_heavy`        | `railway=rail`         | Other types of `railway` seem to map to this by default |
+| 1     | `rail_disused`      | `railway=disused`      |                                                         |
+| 2     | `rail_tram`         | `railway=tram`         |                                                         |
+| 3     | `rail_subway`       | `railway=subway`       | Excluded from sim data when `tunnel=yes`                |
+| 4     | `rail_narrow_gauge` | `railway=narrow_gauge` |                                                         |
+| 5     | `rail_light`        | `railway=light_rail`   |                                                         |
+| 6     | `rail_preserved`    | `railway=preserved`    |                                                         |
+| 7     | `rail_monorail`     | `railway=monorail`     |                                                         |
+| 8     | `rail_funicular`    | `railway=funicular`    |                                                         |
 
 ### Power Lines:
-```
-"power_tower", // 0
-"power_pole" // 1
-```
+| Index | msfsClass           | Tags                   | Notes                                                   |
+|-------|---------------------|------------------------|---------------------------------------------------------|
+| 0     | `power_tower`       | `power=tower`          | Equivalent of FSX power lines (large, high-tension)     |
+| 1     | `power_pole`        | `power=pole`           | Smaller lines                                           |
 
 ## Attributes
 

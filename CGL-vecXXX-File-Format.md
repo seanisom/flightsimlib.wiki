@@ -40,7 +40,7 @@ CGL stores data as array buckets, meaning all classes of data (Roads, for exampl
 
 In the `geojson` output, this is written as the `"properties.msfsClass"` tag in each feature. The naming scheme I developed based off of the OpenStreetMap types for each item - none of this is present in the CGL or in the SDK.
 
-Note that every entry here maps mostly directly to a set of 1-n OpenStreetMap tags defining the type. I will update with a table of those tags shortly. Note that in many cases, more recent (< 1 year) edits to OpenStreetMap have not been picked up by MSFS.
+Every msfs type here maps to a set of 1-n OpenStreetMap tags defining the type. There are certainly more tags (and maybe even other variations) that can be present on instances of each type in OSM, but the goal here is to represent the minimum viable set for each type. Note that in many cases, more recent (< 1 year) edits to OpenStreetMap have not been picked up by MSFS, and if tags don't match exactly, the data is likely excluded or sent to the default bucket.
 
 Here are the data types for each class:
 
@@ -80,36 +80,36 @@ Here are the data types for each class:
 | 30    | `road_footway`            | `highway=footway`                              | Default width: `3.0`m; `driving_side` is ignored       |
 
 ### Land:
-```
-"land_vineyard", // 0
-"land_cemetery",
-"land_plant_nursery",
-"land_orchard",
-"land_grass",
-"land_garden",
-"land_park",
-"land_residential",
-"land_camp_pitch",
-"land_caravan_site",
-"land_parking",
-"land_beach",
-"land_glacier",
-"land_aerodrome",
-"land_14",
-"land_15",
-"land_industrial",
-"land_pitch",
-"land_solar_plant",
-"land_nuclear_plant",
-"land_wetland",
-"land_pedestrian",
-"land_square",
-"land_religious",
-"land_place_of_worship",
-"land_sand",
-"land_reef",
-"land_farmland" // 27
-```
+| Index | msfsClass               | Tags                                  | Notes                                             |
+|-------|-------------------------|---------------------------------------|---------------------------------------------------|
+| 0     | `land_vineyard`         | `landuse=vineyard`                    |                                                   |
+| 1     | `land_cemetery`         | `landuse=cemetery`                    |                                                   |
+| 2     | `land_plant_nursery`    | `landuse=plant_nursery`               |                                                   |
+| 3     | `land_orchard`          | `landuse=orchard`                     |                                                   |
+| 4     | `land_grass`            | `landuse=grass`                       |                                                   |
+| 5     | `land_garden`           | `leisure=garden`                      |                                                   |
+| 6     | `land_park`             | `leisure=park`                        |                                                   |
+| 7     | `land_residential`      | `landuse=residential`                 |                                                   |
+| 8     | `land_camp_pitch`       | `tourism=camp_pitch`                  |                                                   |
+| 9     | `land_caravan_site`     | `tourism=caravan_site`                |                                                   |
+| 10    | `land_parking`          | `amenity=parking`                     | Parking spots are generated (how?)                |
+| 11    | `land_beach`            | `natural=beach`                       |                                                   |
+| 12    | `land_glacier`          | `natural=glacier`                     |                                                   |
+| 13    | `land_aerodrome`        | `aeroway=aerodrom`                    | Unknown how this interacts with BGL airport polys |
+| 14    | `land_14`               | Unknown                               | Index unused in default CGL files                 |
+| 15    | `land_15`               | Unknown                               | Index unused in default CGL files                 |
+| 16    | `land_industrial`       | `landuse=industrial`                  |                                                   |
+| 17    | `land_pitch`            | `leisure=pitch`                       |                                                   |
+| 18    | `land_solar_plant`      | `plant:source=solar`, `power=plant`   |                                                   |
+| 19    | `land_nuclear_plant`    | `plant:source=nuclear`, `power=plant` |                                                   |
+| 20    | `land_wetland`          | `natural=wetland`                     |                                                   |
+| 21    | `land_pedestrian`       | `area=yes`, `highway=pedestrian`      | See OSM docs, there are other tags for this too   |
+| 22    | `land_square`           | `place=square`                        |                                                   |
+| 23    | `land_religious`        | `landuse=religious`                   |                                                   |
+| 24    | `land_place_of_worship` | `amenity=place_of_worship`            |                                                   |
+| 25    | `land_sand`             | `natural=sand`                        |                                                   |
+| 26    | `land_reef`             | `natural=reef`                        |                                                   |
+| 27    | `land_farmland`         | `landuse=farmland`                    |                                                   |
 
 ### Rivers:
 Rivers do not have a type and are not stored in buckets, they are all rendered the same.

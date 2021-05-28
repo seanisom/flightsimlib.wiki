@@ -119,7 +119,9 @@ Note that any `water_riverbank` poly takes precedence over any river. Rivers are
 ### Water:
 `MultiPolygon` - 7 types
 
-Note: Water is not stored by bucket, it has a type attribute for each `MultiPolygon` (collection of polygons, may or may not intersect / have holes), not stored by bucket. See file format notes.
+Note: Water is not stored by bucket, it has a type attribute for each `MultiPolygon` (collection of polygons, may or may not intersect / have holes). See file format notes.
+
+Also note the child property `msfsHeights` array is as of version 19 stored separately in `vecnxxx.cgl` files. The format of these tiles is simply an array of floats - one per multipolygon, and many water types have this set to NaN - which is represented as `-750.0f`m in the sim. In the tile debug this is represented as `Missing`, and valid values are in the range of `(-750.0f, 10000.0f)`m. These were likely split out into separate tiles due to licensing - as MS DEM is not under ODBL. `cgldec` does not read this data from `vecn` tiles and combine it into geojson due to the incompatible licenses, however I am exploring other solutions to this that may be suitable if not redistributed.
 
 | Index | msfsClass          | Tags                                | Notes                                                    |
 |-------|--------------------|-------------------------------------|----------------------------------------------------------|
@@ -205,4 +207,11 @@ In geojson, each `Feature` has a `properties` field that serves as an unstructur
 
 ### CGL General
 
-TBD - Vector Output
+Vector tiled CGL files (vecXXX.cgl) follow the base CGL format, so before you can get to decoding the actual vector tile, you must first parse the CGL header, decompress the section pointers, find the block for the given quadkey, and then decompress it. All CGL file compression is 7-Zip LZMA, which comes with an API for many languages.
+
+I don't have the CGL file itself documented yet. In the meantime, you can reference the [muumimorko/MSFS2020_CGLTools](https://github.com/muumimorko/MSFS2020_CGLTools/blob/main/cgl_decompress.py) python code, as well as [Appendix C in the blackshark.ai patent](https://patents.google.com/patent/US10636209B1/en). Note - CGL itself is not part of the patent claims, it is just the container format.
+
+Do make note of the content version field (`uint16_t`) in the header at offset `+18` from the file base - you will need this when reading the tile as the format depends on the version.
+
+### Binary Vector Tile 
+TBD

@@ -117,7 +117,7 @@ Rivers do not have a type and are not stored in buckets, they are all rendered t
 Note that `water_riverbank` poly takes precedence over any `line_string` river. Rivers are only used as a backup, mostly for smaller water systems that are rendered linearly on the map or for de-cluttering riverbank polys at lower LOD.
 
 ### Water:
-Note: Water was retrofitted with types in vector version 20, see file format notes. Not stored by bucket.
+Note: Water stores types differently (by multipolygon) via a mapped type filed, not stored by bucket. See file format notes.
 
 | Index | msfsClass          | Tags                                | Notes                                                    |
 |-------|--------------------|-------------------------------------|----------------------------------------------------------|

@@ -38,7 +38,7 @@ Raw point data is stored as a quantized `uint16_t` representing the interval `[0
 
 Every MSFS type here maps to a set of 1-n OpenStreetMap tags defining the type. There are certainly more tags (and maybe even other variations) that can be present on instances of each type in OSM, but the goal here is to represent the minimum viable set for each type. Note that in many cases, more recent (< 1 year) edits to OpenStreetMap have not been picked up by MSFS, and if tags don't match exactly, the data is likely excluded or sent to the default bucket.
 
-Data types for each class:
+###Types
 
 ### Roads:
 `LineString` - 31 types
@@ -180,12 +180,29 @@ Note: Water is not stored by bucket, it has a type attribute for each `MultiPoly
 | 0     | `power_tower`       | `power=tower`          | Equivalent of FSX power lines (large, high-tension)     |
 | 1     | `power_pole`        | `power=pole`           | Smaller lines                                           |
 
-## Attributes
+## Metadata
 
-There are additional attributes (written as `properties.msfs*`) tags for each feature, that depend on the class. These will soon be documented.
+In geojson, each `Feature` has a `properties` field that serves as an unstructured, nested key-value store for application specific metadata to be stored with the `geometry`. In CGL vectors there are additional metadata present for most classes, written as `properties.msfs*` tags for each feature. 
 
-TBD
+| Property           | Classes                    | Type            | Notes                                                                              |
+|--------------------|----------------------------|-----------------|------------------------------------------------------------------------------------|
+| `msfsClass`        | All                        | `String`(enum)  | [Defined Above](#types)                                                            |
+| `msfsIndex`        | All                        | `Integer`       | Index of data in the CGL - for debugging                                           |
+| `msfsWidth`        | `Roads`, `Rivers`, `Rails` | `Number`(float) | Width (meters) of the feature. See above notes for defaults.                       |
+| `msfsId`           | `Roads`, `Rails`, `Power`  | `Integer`       | Numeric ID for logical multiple `LineString` to provide continuity (traffic, etc)  |
+| `msfsRoadFlags`    | `Roads`                    | `Integer`       | Unknown `uint8_t` bit field for roads, maybe crossings. Help wanted!               |
+| `msfsLanes`        | `Roads`                    | `Integer`       | Number of traffic lanes, default (0) gives 1                                       |
+| `msfsLevel`        | `Roads`, `Rails`           | `Integer`       | Level of bridge, default `-1` if no bridge, else `0-n` ground up (OSM:`layer=`)    |
+| `msfsHeights`      | `Water`                    | `Array`(float)  | Water feature height above WGS84 geoid. Many don't have this, default: `-750.0`m   |
+| `msfsRailCrossing` | `Rails`                    | `String`(enum)  | If intersects, crossing type: `none`, `culvert`, or `bridge`                       |
+| `stroke`           | All                        | `String`        | Semi-standardized Mapbox tags; outline color (hex) for debugging, not in CGL       |
+| `stroke-width`     | All                        | `Number`        | Outline width (pixels) for debugging, not in CGL                                   |
+| `stroke-opacity`   | All                        | `Number`        | Outline transparency to underlying base map (percent) for debugging, not in CGL    |
+| `fill`             | `Land`, `Water`            | `String`        | Polygon fill area color (hex) for debugging, not in CGL                            |
+| `fill-opacity`     | `Land`, `Water`            | `Number`        | Polygon fill area transparency (percent) for debugging, not in CGL                 |
 
 ## File Format
 
-TBD
+### CGL General
+
+TBD - Vector Output

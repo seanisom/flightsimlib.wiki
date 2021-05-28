@@ -24,27 +24,25 @@ Note: All vecXXX.cgl content is derived from OpenStreetMap, so it is all under a
 
 `This database may contain data licensed under the Open Database License version 1.0, available at https://www.opendatacommons.org/licenses/odbl/1.0/`
 
-## Vector Classes
+## Vector Types
 
-* Roads (31 types) - line strings
-* Land Features (28 types) - polygons
-* Rivers (1 type) - line strings
-* Water (7 types) - multi-polygons 
-* Points (20 types) - points
-* Railways (9 types) - line strings
-* Power Lines (2 types) - line strings
+### General
 
-## Vector Data Types
-
-CGL stores data as array buckets, meaning all classes of data (Roads, for example) are identical in data structure, but which array element / bucket they are stored under determines the "type" of the data.
+CGL stores data as array buckets, meaning all types within a class of data (Roads, for example) are identical in data structure, but which array element / bucket they are stored under determines the "type" of the data.
 
 In the `geojson` output, this is written as the `"properties.msfsClass"` tag in each feature. The naming scheme I developed based off of the OpenStreetMap types for each item - none of this is present in the CGL or in the SDK.
 
-Every msfs type here maps to a set of 1-n OpenStreetMap tags defining the type. There are certainly more tags (and maybe even other variations) that can be present on instances of each type in OSM, but the goal here is to represent the minimum viable set for each type. Note that in many cases, more recent (< 1 year) edits to OpenStreetMap have not been picked up by MSFS, and if tags don't match exactly, the data is likely excluded or sent to the default bucket.
+Each data item in CGL vectors maps cleanly to a geojson `Feature`.  [You can learn more about the geojson format on Wikipedia](https://en.wikipedia.org/wiki/GeoJSON). Each `Feature` has an associated `geometry` which contains the raw point data, which has a `type`, for example: `LineString`. The `type` for each vector class is given below. 
 
-Here are the data types for each class:
+Raw point data is stored as a quantized `uint16_t` representing the interval `[0, 1]` times the extent of the tile bounds. The geojson data converts this back to `double` however depending on the LOD this can represent significant error from the original lat, long coordinates. Due to this compression, the double values in the geojson can be described as very precise, but not very accurate compared to the input OSM data. Also note the geojson stores in the `x,y` axis format mathematically, so these values are actually `long,lat`.
+
+Every MSFS type here maps to a set of 1-n OpenStreetMap tags defining the type. There are certainly more tags (and maybe even other variations) that can be present on instances of each type in OSM, but the goal here is to represent the minimum viable set for each type. Note that in many cases, more recent (< 1 year) edits to OpenStreetMap have not been picked up by MSFS, and if tags don't match exactly, the data is likely excluded or sent to the default bucket.
+
+Data types for each class:
 
 ### Roads:
+`LineString` - 31 types
+
 | Index | msfsClass                 | Tags                                           | Notes                                                  |
 |-------|---------------------------|------------------------------------------------|--------------------------------------------------------|
 | 0     | `road_motorway_rhd`       | `highway=motorway`,  `driving_side=right`      | Default width (everything below): `12.5`m              |
@@ -80,6 +78,8 @@ Here are the data types for each class:
 | 30    | `road_footway`            | `highway=footway`                              | Default width: `3.0`m; `driving_side` is ignored       |
 
 ### Land:
+`Polygon` - 28 types
+
 | Index | msfsClass               | Tags                                  | Notes                                             |
 |-------|-------------------------|---------------------------------------|---------------------------------------------------|
 | 0     | `land_vineyard`         | `landuse=vineyard`                    |                                                   |
@@ -112,12 +112,14 @@ Here are the data types for each class:
 | 27    | `land_farmland`         | `landuse=farmland`                    |                                                   |
 
 ### Rivers:
-Rivers do not have a type and are not stored in buckets, they are all rendered the same.
+Rivers are represented as `LineString`, do not have a type, and are not stored in buckets, they are all rendered the same.
 
-Note that `water_riverbank` poly takes precedence over any `line_string` river. Rivers are only used as a backup, mostly for smaller water systems that are rendered linearly on the map or for de-cluttering riverbank polys at lower LOD.
+Note that any `water_riverbank` poly takes precedence over any river. Rivers are only used as a backup, mostly for smaller water systems that are rendered linearly on the map or for de-cluttering riverbank polys at lower LOD.
 
 ### Water:
-Note: Water stores types differently (by multipolygon) via a mapped type filed, not stored by bucket. See file format notes.
+`MultiPolygon` - 7 types
+
+Note: Water is not stored by bucket, it has a type attribute for each `MultiPolygon` (collection of polygons, may or may not intersect / have holes), not stored by bucket. See file format notes.
 
 | Index | msfsClass          | Tags                                | Notes                                                    |
 |-------|--------------------|-------------------------------------|----------------------------------------------------------|
@@ -130,6 +132,8 @@ Note: Water stores types differently (by multipolygon) via a mapped type filed, 
 | 6     | water_other        | None                                | Unused in default CGL but is a catch-all for other types |
 
 ### Points:
+`MultiPoint` - 20 types
+
 | Index | msfsClass                       | Tags                                                                                                          | Notes                                          |
 |-------|---------------------------------|---------------------------------------------------------------------------------------------------------------|------------------------------------------------|
 | 0     | `point_tree_broadleaved`        | `natural=tree`, `leaf_type=broadleaved`                                                                       |                                                |
@@ -154,6 +158,8 @@ Note: Water stores types differently (by multipolygon) via a mapped type filed, 
 | 19    | `point_silo`                    | `man_made=silo`                                                                                               |                                                |
 
 ### Rails:
+`LineString` - 9 types
+
 | Index | msfsClass           | Tags                   | Notes                                                   |
 |-------|---------------------|------------------------|---------------------------------------------------------|
 | 0     | `rail_heavy`        | `railway=rail`         | Other types of `railway` seem to map to this by default |
@@ -167,6 +173,8 @@ Note: Water stores types differently (by multipolygon) via a mapped type filed, 
 | 8     | `rail_funicular`    | `railway=funicular`    |                                                         |
 
 ### Power Lines:
+`LineString` - 2 types
+
 | Index | msfsClass           | Tags                   | Notes                                                   |
 |-------|---------------------|------------------------|---------------------------------------------------------|
 | 0     | `power_tower`       | `power=tower`          | Equivalent of FSX power lines (large, high-tension)     |

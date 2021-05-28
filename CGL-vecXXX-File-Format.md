@@ -60,7 +60,7 @@ Here are the data types for each class:
 | 10    | `road_primary_link_rhd`   | `highway=primary_link`, `driving_side=right`   |                                                        |
 | 11    | `road_primary_link_lhd`   | `highway=primary_link`, `driving_side=left`    |                                                        |
 | 12    | `road_secondary_rhd`      | `highway=secondary`, `driving_side=right`      | Default width (everything below): `10.0`m              |
-| 13    | `road_secondary_lhd`      | `highway=secondary`, `driving_side=left`       |                                                        |
+| 13    | `road_secondary_lhd`      | `highway=secondary`, `driving_side=left`       | Other power plant types exist in OSM, only nuclear seen|
 | 14    | `road_secondary_link_rhd` | `highway=secondary_link`, `driving_side=right` |                                                        |
 | 15    | `road_secondary_link_lhd` | `highway=secondary_link`, `driving_side=left`  |                                                        |
 | 16    | `road_tertiary_rhd`       | `highway=tertiary`, `driving_side=right`       |                                                        |
@@ -130,28 +130,28 @@ Note: Water was retrofitted with types in vector version 20, see file format not
 | 6     | water_other        | None                                | Unused in default CGL but is a catch-all for other types |
 
 ### Points:
-```
-"point_tree_broadleaved", // 0
-"point_tree_needleleaved",
-"point_tree_palm",
-"point_tree_leafless",
-"point_tree",
-"point_wind_turbine_horizontal",
-"point_wind_turbine_vertical",
-"point_windmill",
-"point_windmill_vaneless",
-"point_storage_tank",
-"point_tower",
-"point_water_tower",
-"point_mast",
-"point_mast_communication",
-"point_tower_communication",
-"point_chimney_communication",
-"point_tower_cooling",
-"point_tower_radar",
-"point_weather_station",
-"point_silo" // 19
-```
+| Index | msfsClass                       | Tags                                                                                                          | Notes                                          |
+|-------|---------------------------------|---------------------------------------------------------------------------------------------------------------|------------------------------------------------|
+| 0     | `point_tree_broadleaved`        | `natural=tree`, `leaf_type=broadleaved`                                                                       |                                                |
+| 1     | `point_tree_needleleaved`       | `natural=tree`, `leaf_type=needleleaved`                                                                      |                                                |
+| 2     | `point_tree_palm`               | `natural=tree`, `leaf_type=palm`                                                                              |                                                |
+| 3     | `point_tree_leafless`           | `natural=tree`, `leaf_type=leafless`                                                                          |                                                |
+| 4     | `point_tree`                    | `natural=tree`                                                                                                | Default tree mapping                           |
+| 5     | `point_wind_turbine_horizontal` | `power=generator`, `generator:method=wind_turbine`, `generator:source=wind`, `generator:type=horizontal_axis` | Default wind_turbine                           |
+| 6     | `point_wind_turbine_vertical`   | `power=generator`, `generator:method=wind_turbine`, `generator:source=wind`, `generator:type=vertical_axis`   |                                                |
+| 7     | `point_windmill`                | `man_made=windmill`                                                                                           | Default windmill                               |
+| 8     | `point_windmill_vaneless`       | `man_made=windmill`, `windmill:vanes=no`                                                                      |                                                |
+| 9     | `point_storage_tank`            | `man_made=storage_tank`                                                                                       |                                                |
+| 10    | `point_tower`                   | `man_made=tower`                                                                                              | Default tower                                  |
+| 11    | `point_water_tower`             | `man_made=water_tower`                                                                                        |                                                |
+| 12    | `point_mast`                    | `man_made=mast`                                                                                               |                                                |
+| 13    | `point_mast_communication`      | `man_made=mast`, `tower:type=communication`                                                                   | Unclear how the communication varieties differ |
+| 14    | `point_tower_communication`     | `man_made=tower`, `tower:type=communication`                                                                  |                                                |
+| 15    | `point_chimney_communication`   | `man_made=chimney`, `tower:type=communication`                                                                |                                                |
+| 16    | `point_tower_cooling`           | `man_made=tower`, `tower:type=cooling`                                                                        |                                                |
+| 17    | `point_tower_radar`             | `man_made=tower`, `tower:type=radar`                                                                          |                                                |
+| 18    | `point_weather_station`         | `man_made=monitoring_station`, `monitoring:weather=yes`                                                       |                                                |
+| 19    | `point_silo`                    | `man_made=silo`                                                                                               |                                                |
 
 ### Rails:
 | Index | msfsClass           | Tags                   | Notes                                                   |

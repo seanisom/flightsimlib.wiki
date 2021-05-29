@@ -38,7 +38,7 @@ Raw point data is stored as a quantized `uint16_t` representing the interval `[0
 
 Every MSFS type here maps to a set of 1-n OpenStreetMap tags defining the type. There are certainly more tags (and maybe even other variations) that can be present on instances of each type in OSM, but the goal here is to represent the minimum viable set for each type. Note that in many cases, more recent (< 1 year) edits to OpenStreetMap have not been picked up by MSFS, and if tags don't match exactly, the data is likely excluded or sent to the default bucket.
 
-###Types
+### Types
 
 ### Roads:
 `LineString` - 31 types

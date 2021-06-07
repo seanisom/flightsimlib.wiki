@@ -1,4 +1,4 @@
-# MSFS Vector Data - CGL
+# MSFS Vector Data
 
 Vector data is now able to be fully read from MSFS!
 
@@ -21,14 +21,13 @@ To replicate this:
 
 Note: All vecXXX.cgl content is derived from OpenStreetMap, so it is all under an open data license: ODBL. This restricts how you publish transformations and modifications of this data. I am not a lawyer and if you have any concerns about this you may want to consult one. I will reproduce the license notice for the database from MSFS here:
 
-
 `This database may contain data licensed under the Open Database License version 1.0, available at https://www.opendatacommons.org/licenses/odbl/1.0/`
 
-## Vector Types
+## Geojson Format
 
 ### General
 
-CGL stores data as array buckets, meaning all types within a class of data (Roads, for example) are identical in data structure, but which array element / bucket they are stored under determines the "type" of the data.
+CGL stores types as offsets into static arrays, meaning all types within a class of data (Roads, for example) are identical in data structure, but which array element they are stored under determines the "type" of the data.
 
 In the `geojson` output, this is written as the `"properties.msfsClass"` tag in each feature. The naming scheme I developed based off of the OpenStreetMap types for each item - none of this is present in the CGL or in the SDK.
 
@@ -203,7 +202,7 @@ In geojson, each `Feature` has a `properties` field that serves as an unstructur
 | `fill`             | `Land`, `Water`            | `String`        | Polygon fill area color (hex) for debugging, not in CGL                            |
 | `fill-opacity`     | `Land`, `Water`            | `Number`        | Polygon fill area transparency (percent) for debugging, not in CGL                 |
 
-## File Format
+## Binary Format
 
 ### CGL General
 
@@ -213,5 +212,35 @@ I don't have the CGL file itself documented yet. In the meantime, you can refere
 
 Do make note of the content version field (`uint16_t`) in the header at offset `+18` from the file base - you will need this when reading the tile as the format depends on the version.
 
-### Binary Vector Tile 
-TBD
+### Vector Tile 
+
+[Full code to parse a Binary Vector Tile is given here.](https://github.com/seanisom/flightsimlib/blob/master/src/VectorTile.cpp#L605)
+
+Here are the basics, but for a full description, reference the code.
+
+#### Packed Bitmask
+
+Most sections start with a Packed Bitmask, indicating what types are present for the section. This bitmask can be either an 8, 16, or 32 bit unsigned integer depending on the type (only the precision necessary are used - for example, there are 31 Road types, so `uint32_t` is necessary, but only 2 Power types, which can fit in a `uint8_t`. This is the `unpack_bitmask` member template in the code.
+
+As an example, if the first four bytes of the file are roads and the value is `0x80000005`, that would indicate there are roads of types `road_motorway_rhd`, `road_motorway_link_rhd`, and `road_footway` only present in the list. If the bytes are 0, there is no data and the section is skipped.
+
+There are no headers in the file, it is critical all sections are parsed in order, and that the correct number of bytes are read for each bitmask or count in order to preserve the parsing structure for further sections.
+
+If the bitmask contains data, an array is then built to store the `features` for section. For each bit present in a bitmask, an offset (`uint16_t`) is read from the stream for the type. This is because each feature does not store a type, the types is implicit from the subsection of the features array governed by these initial offsets. An additional offset at the end is the total length of the features array. For example, for the first bytes of a file:
+
+`0x80000005` `0x00` `0x10` `0x12` `0x23`
+
+The file has three types of Roads, 0x23 total features, with 0x10 off those motorways, 0x2 of those motorway_links, and 0x11 footways.
+
+Once the bitmask and offsets are read, a feature array is allocated, and statically sized array index for each type is allocated pointing to the start and end array elements for each type (which are set equal for types that aren't present).
+
+#### Counts
+
+Not all sections are indexed by type, some start directly with the features. For these, a single `uint16_t` is given for the feature size. Similarly to the bitmask, if this is 0 the 2 bytes are consumed and then parsing moves on to the next section
+
+#### Parsing Order
+
+#### Features
+
+#### Vertices
+

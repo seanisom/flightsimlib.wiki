@@ -222,7 +222,7 @@ Here are the basics, but for a full description, reference the code.
 
 Most sections start with a Packed Bitmask, indicating what types are present for the section. This bitmask can be either an 8, 16, or 32 bit unsigned integer depending on the type (only the precision necessary are used - for example, there are 31 Road types, so `uint32_t` is necessary, but only 2 Power types, which can fit in a `uint8_t`. This is the `unpack_bitmask` member template in the code.
 
-As an example, if the first four bytes of the file are roads and the value is `0x80000005`, that would indicate there are roads of types `road_motorway_rhd`, `road_motorway_link_rhd`, and `road_footway` only present in the list. If the bytes are 0, there is no data and the section is skipped.
+As an example, if the first four bytes of the file are `0x80000005`, that would indicate there are roads of types `road_motorway_rhd`, `road_motorway_link_rhd`, and `road_footway` only present in the list. If the bytes are 0, there is no data and the section is skipped.
 
 There are no headers in the file, it is critical all sections are parsed in order, and that the correct number of bytes are read for each bitmask or count in order to preserve the parsing structure for further sections.
 
@@ -240,7 +240,44 @@ Not all sections are indexed by type, some start directly with the features. For
 
 #### Parsing Order
 
+The file structure is as follows:
+`uint32_t` - Roads bitmask
+`uint32_t` - Land bitmask
+`uint16_t` - Water feature count (no bitmask)
+`uint16_t` - River feature count (no bitmask)
+`uint32_t` - Points bitmask
+`uint16_t` - Rails bitmask
+`uint8_t`  - Power bitmask
+`uint16_t` - Unknown1 bitmask
+`uint8_t`  - Unknown2 bitmask
+
 #### Features
+Features are all a different format for each type. See the source code for the details of each in the absence of documentation.
 
 #### Vertices
+All sections ultimately contain vertex data after any features or any other supplemental metadata. This is a single vertex buffer per section, all with the same format.
 
+First there is a `uint16_t` count of vertices to follow. This should be nonzero.
+
+Each vertex is 32 bits - a `uint16_t` for x (longitude), and a `uint16_t` for y (latitude). The `uint16_t` value is quantized from (0.0f-1.0f), however with a dynamic range of 65535 (1 smaller than the maximum range for a uint16_t) - this is because this range can also be used to represent signed values, which are normalized on both sides of 0 to (-32767.5, 32767.5) - mapped linearly to (-1.0, 1.0).
+
+To translate a quantized `uint16_t` vertex to lat / lon, use the following formula given in the [IVectorTile::VertexToLatLon function](https://github.com/seanisom/flightsimlib/blob/master/src/VectorTile.cpp#L206):
+
+```
+void VectorTile::VertexToLatLon(geo::LatLon& ll, const VectorVertex& vertex) const
+{
+	ll.Lon = m_bounds.tl_lon + m_bounds.delta_lon * static_cast<double>(vertex.Start) * 0.00001525902189669642175936522469;
+	ll.Lat = m_bounds.tl_lat + m_bounds.delta_lat * static_cast<double>(vertex.End) * 0.00001525902189669642175936522469;
+}
+```
+
+The more generalized form to unpack signed values (for example, from building tiles) is:
+```
+void Q16ToFloat(float* dest, const uint16_t* quantized)
+{
+	dest[0] = (static_cast<float>(quantized[0]) - 32767.5f) * 0.000030518044f;
+	dest[1] = (static_cast<float>(quantized[1]) - 32767.5f) * 0.000030518044f;
+}
+
+To use these with unsigned values as in Vector tiles, you would need to add 1.0f then multiply by 0.5f (or more efficiently, just use the premultiplied version in `VertexToLatLon`)
+```

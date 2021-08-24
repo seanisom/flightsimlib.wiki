@@ -95,12 +95,15 @@ Then you do a signed 16 bit addition of the average height with the value, and t
 Where `dx`, `dy` are your width and height indices respectively, and `data` is your decompressed jxr:
 
 ```
-const auto value = *(int16_t*)(data + 2 * (dx * width + dy));
-const auto lookup = (int16_t)temp_data + (int16_t)avg_height;
-const auto height = scaleMeters[val - lookup];
+// the first cast is necessary as data is a uint8_t []
+const auto value = (int16_t)(data + 2 * (dx * width + dy));
+// This middle cast is in the code but doesn't seem necessary
+const auto lookup = (int16_t)value + (int16_t)avg_height;
+// This decoded lookup value is normalized then the index into the height array
+const auto height = scaleMeters[lookup - scaleMinIndex];
 ```
 
-The decoded `height` is raw elevation above the WGS ellipsoid height (so does not need to be undulated), just plug straight in with lat and lon to the WGS84 equations to get a WGS84 position
+Basically the jxr value is added to the average, normalized, then looked up in the table. The decoded `height` is raw elevation above the WGS ellipsoid height (so does not need to be undulated), just plug straight in with lat and lon to the WGS84 equations to get a WGS84 position.
 
 ### Unary corrections
 
